@@ -3,10 +3,28 @@
 // is copyright 2007-2008 ScottNZ LTD, ALL RIGHTS RESERVED
 // this code is covered by the BGL (BFOS Global License)
 
+#include "stdio.h"
+#include "string.h"
 #include "sys/os.h"
 #include "extra/diag.h"
 #include "auth/auth.h"
 #include "con/con.h"
+
+#define TURN 250 // (ms)
+
+static bool print(const con *c, const char *text){
+	return con_writes_s(c, text, strlen(text));
+}
+
+// Count, on both of them
+static bool count(const con *a, const con *b){
+	static unsigned i = 0;
+	char text[16];
+	snprintf(text, sizeof(text), "%u ", i++);
+	bool ok = print(a, text);
+	snprintf(text, sizeof(text), "%u ", i++);
+	return print(b, text) && ok;
+}
 
 int main(void){
 	set_description("TESTCON");
@@ -21,6 +39,10 @@ int main(void){
 		return 1;
 	}
 	printf("TESTCON: has consoles %u and %u\n", (unsigned)myout->conid.id, (unsigned)myout2->conid.id);
-	while(thread_sleep(1000)); // (they last as long as we do)
-	return 0;
+	bool ok = print(myout, "This is the first console\n") && print(myout2, "This is the second console\n");
+	while(ok && thread_sleep(TURN)){ // (they last as long as we do)
+		ok = count(myout, myout2);
+	}
+	printf("TESTCON: can't %s\n", ok ? "sleep" : "print");
+	return 1;
 }
