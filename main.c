@@ -26,6 +26,13 @@ static bool count(const con *a, const con *b){
 	return print(b, text) && ok;
 }
 
+static void read_keys(const con *c, const char *name){
+	int key;
+	while((key = con_read_s(c)) != -1){
+		printf("TESTCON: got a keypress on %s (%c)\n", name, key);
+	}
+}
+
 int main(void){
 	set_description("TESTCON");
 	if(!auth_init_connect() || !auth_become_user("tester", "imatester")){
@@ -42,6 +49,8 @@ int main(void){
 	bool ok = print(myout, "This is the first console\n") && print(myout2, "This is the second console\n");
 	while(ok && thread_sleep(TURN)){ // (they last as long as we do)
 		ok = count(myout, myout2);
+		read_keys(myout, "test");
+		read_keys(myout2, "test-2");
 	}
 	printf("TESTCON: can't %s\n", ok ? "sleep" : "print");
 	return 1;
