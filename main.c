@@ -16,6 +16,14 @@ static bool print(const con *c, const char *text){
 	return con_writes_s(c, text, strlen(text));
 }
 
+// Say how many times we've counted, always at the same place
+static bool print_turn(const con *c){
+	static unsigned turn = 0;
+	char text[32];
+	int length = snprintf(text, sizeof(text), "this is block %u", ++turn);
+	return con_write_b(c, text, length, (size_2d){ 60, 20 });
+}
+
 // Count, on both of them
 static bool count(const con *a, const con *b){
 	static unsigned i = 0;
@@ -48,7 +56,7 @@ int main(void){
 	printf("TESTCON: has consoles %u and %u\n", (unsigned)myout->conid.id, (unsigned)myout2->conid.id);
 	bool ok = print(myout, "This is the first console\n") && print(myout2, "This is the second console\n");
 	while(ok && thread_sleep(TURN)){ // (they last as long as we do)
-		ok = count(myout, myout2);
+		ok = count(myout, myout2) && print_turn(myout2);
 		read_keys(myout, "test");
 		read_keys(myout2, "test-2");
 	}
