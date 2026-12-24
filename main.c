@@ -35,9 +35,13 @@ static bool count(const con *a, const con *b){
 }
 
 static void read_keys(const con *c, const char *name){
-	int key;
-	while((key = con_read_s(c)) != -1){
-		printf("TESTCON: got a keypress on %s (%c)\n", name, key);
+	con_key key;
+	while(con_read_key(c, &key)){
+		if(key.value >= ' ' && key.value <= '~' && key.keymasks == 0){
+			printf("TESTCON: got a keypress on %s (%c)\n", name, key.value);
+		}else{
+			printf("TESTCON: got key 0x%x on %s, with 0x%x\n", key.value, name, (unsigned)key.keymasks);
+		}
 	}
 }
 
